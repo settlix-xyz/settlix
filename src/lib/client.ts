@@ -1,13 +1,14 @@
 import { decodeErrorResult, decodeFunctionResult, encodeFunctionData, type Abi } from "viem";
 import { CHAIN } from "@/config/brand";
 import { BEACON_ABI } from "@/lib/abi";
+import { PUBLISH_EVERY_MIN } from "@/config/publisher";
 import { buildTxFees, gasShortfall, type TxFees } from "@/lib/txfees";
 
 const ALL_ERRORS = [...BEACON_ABI].filter((x) => x.type === "error");
 
 /** Plain words for each refusal of SettlixBeacon. */
 export const ERROR_WORDS: Record<string, string> = {
-  NotPostedYet: "This block is not covered by any checkpoint on the beacon yet, so there is nothing to record. The publisher posts a checkpoint about every 10 minutes.",
+  NotPostedYet: `This block is not covered by any checkpoint on the beacon yet, so there is nothing to record. The publisher posts a checkpoint about every ${PUBLISH_EVERY_MIN} minutes.`,
   NothingNew: "This block is already recorded at the stage the checkpoints support now. A Posted record can be upgraded once its Ethereum block is final.",
   WrongHint: "The checkpoint hint was not the covering checkpoint. The site recomputes it; try again.",
   BlockNotYetOnChain: "That block does not exist on Robinhood Chain yet.",

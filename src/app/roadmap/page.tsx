@@ -1,5 +1,6 @@
 import { BRAND } from "@/config/brand";
 import { beaconLive } from "@/config/contracts";
+import { PUBLISHER_CADENCE } from "@/config/publisher";
 import { pageMeta } from "@/lib/seo";
 import { PageHero, Block } from "@/components/site/PageHero";
 
@@ -14,7 +15,7 @@ const NOW = [
 
 const STAGE1 = [
   { t: "SettlixBeacon on chain", d: beaconLive() ? "Deployed. Checkpoints are compared with both chains on /batches." : "Written and tested, not deployed yet." },
-  { t: "Publisher running", d: "The team's publisher writes the newest posted batch and Ethereum finality to the beacon about every ten minutes. Script ready, not running yet." },
+  { t: "Publisher running", d: `${PUBLISHER_CADENCE} Script ready, not running yet.` },
   { t: "Seven days of real checkpoints", d: "Stage 1 is done when the beacon holds at least seven days of real Posted and Final checkpoints, the board stats come from that data, and the site has logged at least 100 traces." },
 ];
 

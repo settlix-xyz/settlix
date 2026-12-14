@@ -51,6 +51,8 @@ The fork test reads real batches from Robinhood Chain: `forge test --fork-url <R
 
 2026-12-13 (UTC), Node.js 25.8, forge 1.5.1, solc 0.8.30: `npm run typecheck` exit 0; `npm test` 35 pass / 0 fail; `npm run build` 23 routes; `forge test` 40 passed (35 unit and hostile, 3 fuzz at 512 runs, 2 invariants at 64 runs × 48 calls); fork suite 2 passed against real batches 445,931 and 445,932. Browser runs: the mainnet suite (one-click trace, transaction page, wallet dialog with injected test wallets, add network, layout at 360–1440 px) and the local-chain suite (deploy on an anvil fork of Robinhood Chain, a checkpoint planned from real mainnet data by the publisher code, record Posted, move finality, record Final) — 23 and 8 checks passed. `verify-deployment` passed against the anvil deployment. Not run: anything on Robinhood Chain mainnet itself (the contract is not deployed).
 
+2026-12-14 (UTC), after the publisher cadence change: `npm run typecheck` exit 0; `npm test` 37 pass / 0 fail; `forge test` 40 passed; `npm run build` 23 routes; `npm run publisher -- --dry-run --once` read mainnet and printed a 260-byte sync. The browser suites were not re-run.
+
 ## Look at the site
 
 ```
@@ -68,6 +70,8 @@ Open http://localhost:7280. Everything works with no configuration: public Robin
 | SettlixBeacon | not deployed yet | — |
 
 SettlixBeacon keeps an append-only list of checkpoints: batch number, the last Robinhood Chain block in the batch, the Ethereum block and transaction that delivered it, and how far Ethereum has finalized. Only the publisher (one address fixed at deploy) can append; it cannot edit, delete or move anything backwards, cannot name a Robinhood Chain block that does not exist yet or an Ethereum block newer than the one the sequencer has seen, and cannot jump the batch number by more than 5,000. Anyone can call `record`, `recordWithHint` or `recordMany`: the stage written comes from the checkpoints, a wrong hint reverts, and records only move up (Posted, then Final) with no time window. It has no owner, no admin, no fee, no pause, no upgrade, and holds no funds.
+
+The publisher runs one round every 10 minutes (`SETTLIX_INTERVAL_SEC`, default 600, minimum 60): one `sync` with the newest posted batch and Ethereum's finalized block when either is new. Writing every batch (about one every one to two minutes) was not chosen because of gas; a block posted after the latest round is covered by the next one, so a checkpoint says a block was posted no later than that write. Measured on 14 Dec 2026: a steady-state round (one checkpoint plus finality, 260 bytes of calldata) used 104,372 gas on an anvil fork of Robinhood Chain, and Robinhood Chain's NodeInterface `gasEstimateL1Component` gave 975 gas for the Ethereum data part of the same calldata, so about 105,347 gas per round. 144 rounds a day = 15,169,968 gas, about 0.0003 ETH a day at the 0.020018 gwei base fee read that day (about 0.009 ETH for 30 days). The first round costs more (169,690 gas measured) because it fills empty storage. Gas price and the Ethereum data part move with demand, so treat these as an estimate.
 
 ## Verify a deployment
 
@@ -118,7 +122,7 @@ $STLX is the SETTLIX token on Robinhood Chain. Contract address: announced on ht
 | `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | WalletConnect | 32 hex characters |
 
 3. After the deploy: `/` and `/api/health` answer 200, `/api/board` returns JSON.
-4. Contract: deploy `SettlixBeacon(publisher, 0xbd0d173eeb87d57a09521c24388a12789f33ba96, 0x23a19d23e89166adedbdcb432518ab01e4272d94, 1)`, put the address, block and transaction into `src/config/contracts.ts`, run `npm run verify-deployment`, then run the publisher (`npm run publisher -- --dry-run --once` first; it needs `SETTLIX_BEACON` and `SETTLIX_PUBLISHER_KEY_PATH`, a path to a key file).
+4. Contract: deploy `SettlixBeacon(publisher, 0xbd0d173eeb87d57a09521c24388a12789f33ba96, 0x23a19d23e89166adedbdcb432518ab01e4272d94, 1)`, put the address, block and transaction into `src/config/contracts.ts`, run `npm run verify-deployment`, then run the publisher (`npm run publisher -- --dry-run --once` first; it needs `SETTLIX_BEACON` and `SETTLIX_PUBLISHER_KEY_PATH`, a path to a key file; it runs every 10 minutes unless `SETTLIX_INTERVAL_SEC` says otherwise). Fund the publisher key with about 0.01 ETH on Robinhood Chain (about a month at the rate measured above).
 
 ## Contributing
 

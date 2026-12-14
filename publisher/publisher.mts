@@ -1,5 +1,6 @@
 /*
- * SETTLIX publisher: writes the newest posted batch and Ethereum's finality to SettlixBeacon, about every ten minutes.
+ * SETTLIX publisher: writes the newest posted batch and Ethereum's finality to SettlixBeacon, about every 10 minutes
+ * (src/config/publisher.ts; measured cost there and in the README).
  * Run by the owner, never by the site. Reads chain data with the same code the site uses (src/lib/settle.ts).
  *
  *   npm run publisher -- --dry-run --once     read mainnet, print what would be sent and the calldata, send nothing
@@ -10,17 +11,18 @@
  *   SETTLIX_PUBLISHER_KEY_PATH  path to a file holding the publisher's private key (0x + 64 hex). Read only when sending.
  *   SETTLIX_RH_RPC              optional Robinhood Chain RPC URL (default: the official RPC through scripts/rhrpc.mjs)
  *   ETHEREUM_RPC_URL            optional Ethereum RPC URL (default: public endpoints)
- *   SETTLIX_INTERVAL_SEC        optional, default 600
+ *   SETTLIX_INTERVAL_SEC        optional, whole seconds between rounds; default 600 (10 minutes), minimum 60
  */
 import { readFileSync } from "node:fs";
 import { createWalletClient, http, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { beaconLast, isAddr, plan, syncCalldata } from "./plan.mts";
+import { intervalSec } from "../src/config/publisher.ts";
 
 const DRY = process.argv.includes("--dry-run");
 const ONCE = process.argv.includes("--once");
 const BEACON = (process.env.SETTLIX_BEACON ?? "").toLowerCase();
-const INTERVAL = Math.max(60, Number(process.env.SETTLIX_INTERVAL_SEC ?? 600));
+const INTERVAL = intervalSec(process.env.SETTLIX_INTERVAL_SEC);
 
 async function round() {
   const last = await beaconLast(BEACON);
@@ -52,5 +54,6 @@ for (;;) {
     console.log(`  round failed: ${e instanceof Error ? e.message : "unknown"}`);
   }
   if (ONCE) break;
+  console.log(`  next round in ${INTERVAL} s`);
   await new Promise((r) => setTimeout(r, INTERVAL * 1000));
 }

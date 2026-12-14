@@ -1,5 +1,6 @@
 import { isAddress } from "@/config/brand";
 import { ROLLUP, SEQUENCER_INBOX } from "@/config/chainfacts";
+import { PUBLISHER_CADENCE } from "@/config/publisher";
 
 /*
  * SettlixBeacon on Robinhood Chain. Not deployed yet (14 Dec 2026): the address, deploy block and deploy transaction live here
@@ -51,7 +52,7 @@ export const POWERS: string[] = [
   "What the publisher writes is its statement, not something the contract can check on Ethereum. Every checkpoint carries the Ethereum transaction hash of the batch, so anyone can open it and compare; this site does that comparison for every checkpoint it shows.",
   "Anyone can call record, recordWithHint and recordMany. The stage written comes from the checkpoints alone; a caller cannot choose it, and a wrong hint reverts.",
   "There is no owner, no admin, no fee, no pause and no upgrade. If the publisher key stops or misbehaves, the existing checkpoints stay as they are and a new beacon would have to be deployed.",
-  "The team runs the publisher. Traces on this site do not depend on it: they read Robinhood Chain and Ethereum directly.",
+  `The team runs the publisher. ${PUBLISHER_CADENCE} Traces on this site do not depend on it: they read Robinhood Chain and Ethereum directly.`,
 ];
 
 /** Team transactions shown on /evidence once they exist: hash + what it proves. Gas is read from each receipt, never typed. */
