@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { browserIo } from "@/lib/browserIo";
-import { traceTx, type Trace } from "@/lib/settle";
+import { traceTx } from "@/lib/settle";
 import { TraceCards } from "@/components/trace/TraceCards";
+import { useTxTrace } from "@/components/trace/TxState";
 
 /* Reads the same transaction again from this browser (Robinhood Chain via the relay or public RPC, Ethereum via public RPC). */
-export function Recheck({ tx, initial }: { tx: string; initial: Trace | null }) {
-  const [t, setT] = useState<Trace | null>(initial);
+export function Recheck({ tx }: { tx: string }) {
+  const { trace: t, setTrace } = useTxTrace();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   return (
@@ -22,7 +23,7 @@ export function Recheck({ tx, initial }: { tx: string; initial: Trace | null }) 
             setBusy(true);
             setErr(null);
             try {
-              setT(await traceTx(browserIo, tx));
+              setTrace(await traceTx(browserIo, tx));
             } catch {
               setErr("A chain read failed in this browser. Try again in a moment.");
             } finally {

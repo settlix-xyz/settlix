@@ -73,7 +73,7 @@ export function TraceRunner() {
           <Link className="sx-u" href={`/tx/${trace.tx}`}>
             Open its page
           </Link>{" "}
-          to read it again or record its block on the beacon. A final result is not a guarantee about the transaction itself.
+          to read it again, or to record its block on the beacon once a checkpoint covers it. A final result is not a guarantee about the transaction itself.
         </p>
       ) : null}
     </div>

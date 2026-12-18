@@ -1,15 +1,15 @@
 /*
- * The SETTLIX mark, drawn in code until the owner's own logo arrives (referensi/tools/apply-owner-assets.mjs swaps it in):
- * three bars, one per stage, each longer than the last, the third ending in a closed ring (final). Follows currentColor.
+ * The SETTLIX mark: the owner's artwork (public/brand/settlix-mark.webp, written by scripts/make-assets.mjs --from) used as a CSS
+ * mask, so it follows currentColor and reads on dark and on light surfaces.
  */
+const MASK = "url(/brand/settlix-mark.webp) center / contain no-repeat";
 export function Mark({ size = 32, className = "" }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" className={className}>
-      <rect x="3" y="6" width="11" height="3.2" rx="1.6" />
-      <rect x="3" y="14.4" width="17" height="3.2" rx="1.6" />
-      <rect x="3" y="22.8" width="19" height="3.2" rx="1.6" />
-      <circle cx="26" cy="24.4" r="3.4" fill="none" stroke="currentColor" strokeWidth="2.2" />
-    </svg>
+    <span
+      aria-hidden="true"
+      className={`inline-block shrink-0 ${className}`}
+      style={{ width: size, height: size, backgroundColor: "currentColor", mask: MASK, WebkitMask: MASK }}
+    />
   );
 }
 

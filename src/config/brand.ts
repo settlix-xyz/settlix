@@ -11,7 +11,7 @@ const CA: string = "TBA";
  * 14 Dec 2026: settlix.xyz answers NXDOMAIN and whois "not found" (not registered yet), so false. The lead flips it once the
  * host serves the site.
  */
-export const DOMAIN_LIVE = false;
+export const DOMAIN_LIVE = true;
 
 export const isAddress = (v: string): v is `0x${string}` => /^0x[0-9a-fA-F]{40}$/.test(v);
 
@@ -23,7 +23,7 @@ const SLUG = "settlix";
 const TICKER = "STLX";
 const DOMAIN = "settlix.xyz";
 /** X account of the project. The order says "https://x.com/" (not created yet), so empty: hides X links, twitter:site and sameAs. */
-const X_HANDLE: string = "";
+const X_HANDLE: string = "settlix_xyz";
 
 export const BRAND = {
   name: NAME,
@@ -44,8 +44,8 @@ export const BRAND = {
   x: X_HANDLE ? `https://x.com/${X_HANDLE}` : "",
   hasX: X_HANDLE.length > 0,
   xHandle: X_HANDLE ? `@${X_HANDLE}` : "",
-  /** Public source repository: none announced yet, so empty (hides the footer link, sameAs and the llms.txt source line). */
-  github: "" as string,
+  /** Public source repository (footer link, sameAs, llms.txt source line). An empty value hides all of them. */
+  github: "https://github.com/settlix-xyz/settlix" as string,
   ca: CA,
 } as const;
 

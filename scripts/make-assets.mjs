@@ -28,6 +28,7 @@ if (fromIdx > 0) {
   const src = process.argv[fromIdx + 1];
   await sharp(`${src}/SETTLIX.png`).ensureAlpha().trim({ threshold: 1 }).resize({ height: 1024 }).webp({ quality: 92, alphaQuality: 100 }).toFile(p("public/brand/settlix-mark.webp"));
   await sharp(`${src}/SETTLIX.jpg`).resize(1024, 1024).webp({ quality: 90 }).toFile(p("public/brand/settlix-logo.webp"));
+  await sharp(`${src}/SETTLIX_BANNER.jpg`).resize(1500, 500).webp({ quality: 86 }).toFile(p("public/brand/settlix-banner.webp"));
   console.log("brand .webp written from the owner's files");
 } else if (!existsSync(p("public/brand/settlix-logo.webp")) || process.argv.includes("--redraw")) {
   await sharp(Buffer.from(markSvg(INK))).webp({ quality: 92, alphaQuality: 100 }).toFile(p("public/brand/settlix-mark.webp"));
@@ -72,9 +73,6 @@ if (process.argv.includes("--preview")) for (const [i, s] of sizes.entries()) wr
 const og = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#ffffff"/>
   <rect x="12" y="12" width="1176" height="606" rx="24" fill="${INK}"/>
-  <g transform="translate(72 70)"><svg width="72" height="72" viewBox="0 0 32 32" fill="#f5f5f5">
-  <rect x="3" y="6" width="11" height="3.2" rx="1.6"/><rect x="3" y="14.4" width="17" height="3.2" rx="1.6"/><rect x="3" y="22.8" width="19" height="3.2" rx="1.6"/>
-  <circle cx="26" cy="24.4" r="3.4" fill="none" stroke="#f5f5f5" stroke-width="2.2"/></svg></g>
   <text x="160" y="124" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="54" letter-spacing="-1" fill="#f5f5f5">SETTLIX</text>
   <text x="72" y="330" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="78" letter-spacing="-2" fill="#f5f5f5">Is your trade posted?</text>
   <text x="72" y="418" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="78" letter-spacing="-2" fill="#f5f5f5">Is it final?</text>
@@ -82,6 +80,7 @@ const og = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" hei
   ${Array.from({ length: 16 }, (_, i) => { const a = -90 + 22.5 * i; return `<rect x="1056" y="292" width="${46 + ((i * 37) % 44)}" height="16" fill="none" stroke="#f5f5f5" stroke-opacity="0.5" transform="rotate(${a} 1006 300)" />`; }).join("")}
   <circle cx="1006" cy="300" r="42" fill="none" stroke="#f5f5f5" stroke-opacity="0.6"/>
 </svg>`);
-await sharp(og).jpeg({ quality: 88 }).toFile(p("src/app/opengraph-image.jpg"));
+const ogMark = await sharp(p("public/brand/settlix-mark.webp")).resize(72, 72, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+await sharp(og).composite([{ input: ogMark, left: 72, top: 70 }]).jpeg({ quality: 88 }).toFile(p("src/app/opengraph-image.jpg"));
 const v = createHash("sha256").update(readFileSync(p("src/app/opengraph-image.jpg"))).digest("hex").slice(0, 8);
 console.log(`assets written; OG_V = "${v}"`);

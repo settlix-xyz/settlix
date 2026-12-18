@@ -6,11 +6,11 @@ Your trade is in a Robinhood Chain block. Has that block been posted to the pare
 
 ## Read this before anything else
 
-This repository is the working code behind https://settlix.xyz (the domain is not serving the site yet).
+This repository is the working code behind https://settlix.xyz.
 
 - **What runs today:** the three-stage trace for any transaction (`/tx/<hash>` and the home page), "Trace a real tx" (picks a recent final transaction and traces it in your browser, no wallet), the posting board with an hourly history, the batch list, and a check that the rollup on Ethereum still points at the addresses the site reads.
 - **Where the data comes from:** the Robinhood Chain node (NodeInterface `getL1Confirmations` and `findBatchContainingBlock`), the rollup's SequencerInbox on Ethereum (`SequencerBatchDelivered` logs), and Ethereum's `finalized` block. Every value links to a public explorer.
-- **The contract:** `SettlixBeacon` keeps batch checkpoints on Robinhood Chain and lets anyone record a block's stage. It is written and tested but **not deployed yet**. The checkpoints will be written by one publisher key run by the team; the contract cannot read Ethereum, so each checkpoint is the publisher's statement, and the site compares every checkpoint with both chains.
+- **The contract:** `SettlixBeacon` keeps batch checkpoints on Robinhood Chain and lets anyone record a block's stage. It is **deployed on Robinhood Chain** and its source is verified on the explorer; no checkpoint has been written yet. The checkpoints will be written by one publisher key run by the team; the contract cannot read Ethereum, so each checkpoint is the publisher's statement, and the site compares every checkpoint with both chains.
 - **Planned, not built:** "your tx is final" notifications and a trace API with higher limits (token features, Concept).
 - **What nothing here claims:** a final result says Ethereum finalized the block that holds the batch, as read at that moment. It is not a guarantee about the transaction, SETTLIX does not settle, hold or move anything, and withdrawals to Ethereum still wait the rollup's challenge window (about 6.4 days). $STLX has no promised value.
 
@@ -20,7 +20,7 @@ This repository is the working code behind https://settlix.xyz (the domain is no
 |---|---|
 | `src/app/` | Pages and API routes (Next.js App Router). |
 | `src/components/` | Interface components (hero diagram, stage cards, wallet dialog, record panel). |
-| `src/config/` | `brand.ts` (name, ticker, token address, links), `chainfacts.ts` (addresses read from the chains), `contracts.ts` (SettlixBeacon address once deployed). |
+| `src/config/` | `brand.ts` (name, ticker, token address, links), `chainfacts.ts` (addresses read from the chains), `contracts.ts` (SettlixBeacon address and parameters). |
 | `src/lib/` | `settle.ts` (every chain read for a trace, shared by server, browser and publisher), the RPC relay, rate limits, and the code the tests cover. |
 | `contracts/` | `SettlixBeacon.sol` and Foundry tests (unit, hostile, fuzz, invariant, mainnet fork). |
 | `publisher/` | The script that writes checkpoints and finality to the contract (run by the operator; has a dry-run mode). |
@@ -49,9 +49,11 @@ The fork test reads real batches from Robinhood Chain: `forge test --fork-url <R
 
 ### What was checked for this snapshot
 
-2026-12-13 (UTC), Node.js 25.8, forge 1.5.1, solc 0.8.30: `npm run typecheck` exit 0; `npm test` 35 pass / 0 fail; `npm run build` 23 routes; `forge test` 40 passed (35 unit and hostile, 3 fuzz at 512 runs, 2 invariants at 64 runs × 48 calls); fork suite 2 passed against real batches 445,931 and 445,932. Browser runs: the mainnet suite (one-click trace, transaction page, wallet dialog with injected test wallets, add network, layout at 360–1440 px) and the local-chain suite (deploy on an anvil fork of Robinhood Chain, a checkpoint planned from real mainnet data by the publisher code, record Posted, move finality, record Final) — 23 and 8 checks passed. `verify-deployment` passed against the anvil deployment. Not run: anything on Robinhood Chain mainnet itself (the contract is not deployed).
+2026-12-13 (UTC), Node.js 25.8, forge 1.5.1, solc 0.8.30: `npm run typecheck` exit 0; `npm test` 35 pass / 0 fail; `npm run build` 23 routes; `forge test` 40 passed (35 unit and hostile, 3 fuzz at 512 runs, 2 invariants at 64 runs × 48 calls); fork suite 2 passed against real batches 445,931 and 445,932. Browser runs: the mainnet suite (one-click trace, transaction page, wallet dialog with injected test wallets, add network, layout at 360–1440 px) and the local-chain suite (deploy on an anvil fork of Robinhood Chain, a checkpoint planned from real mainnet data by the publisher code, record Posted, move finality, record Final) — 23 and 8 checks passed. `verify-deployment` passed against the anvil deployment.
 
 2026-12-14 (UTC), after the publisher cadence change: `npm run typecheck` exit 0; `npm test` 37 pass / 0 fail; `forge test` 40 passed; `npm run build` 23 routes; `npm run publisher -- --dry-run --once` read mainnet and printed a 260-byte sync. The browser suites were not re-run.
+
+18 Dec 2026 (UTC), from a clean copy of this repository after `npm ci`: `npm run typecheck` exit 0; `npm test` 37 pass / 0 fail; `npm run build` exit 0; `forge test --no-match-contract Fork` 40 passed; `verify-deployment` passed every check against the deployed contract on Robinhood Chain. Not run: a checkpoint sync there.
 
 ## Look at the site
 
@@ -67,7 +69,7 @@ Open http://localhost:7280. Everything works with no configuration: public Robin
 
 | Contract | Address | Explorer |
 |---|---|---|
-| SettlixBeacon | not deployed yet | — |
+| SettlixBeacon | `0x3ac4e29bf771bdd03e0da2df9611f84e59acd7b5` | [Blockscout](https://robinhoodchain.blockscout.com/address/0x3ac4e29bf771bdd03e0da2df9611f84e59acd7b5) |
 
 SettlixBeacon keeps an append-only list of checkpoints: batch number, the last Robinhood Chain block in the batch, the Ethereum block and transaction that delivered it, and how far Ethereum has finalized. Only the publisher (one address fixed at deploy) can append; it cannot edit, delete or move anything backwards, cannot name a Robinhood Chain block that does not exist yet or an Ethereum block newer than the one the sequencer has seen, and cannot jump the batch number by more than 5,000. Anyone can call `record`, `recordWithHint` or `recordMany`: the stage written comes from the checkpoints, a wrong hint reverts, and records only move up (Posted, then Final) with no time window. It has no owner, no admin, no fee, no pause, no upgrade, and holds no funds.
 

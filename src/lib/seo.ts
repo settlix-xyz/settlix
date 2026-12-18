@@ -3,7 +3,7 @@ import { BRAND, CHAIN, hasGithub } from "@/config/brand";
 import { beaconSentence } from "@/config/contracts";
 
 /** Share image version: bump when src/app/opengraph-image.jpg changes. */
-export const OG_V = "ce6e9a0c";
+export const OG_V = "7110d40b";
 export const OG_ALT = `${BRAND.name}: when a Robinhood Chain transaction was sequenced, posted to Ethereum, and finalized.`;
 
 export const HOME_TITLE = `${BRAND.name} | Is your Robinhood Chain transaction posted to Ethereum, and final?`;

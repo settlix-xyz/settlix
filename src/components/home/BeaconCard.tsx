@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CHAIN, explorerAddress } from "@/config/brand";
 import { CONTRACTS, beaconLive } from "@/config/contracts";
 import { ArrowUpRight } from "@/components/site/Icons";
+import { Mark } from "@/components/site/Mark";
 
 /* Home S5: the dark card (reference: the dark feature card with an orbit diagram). Ours: the SettlixBeacon contract. */
 export function BeaconCard() {
@@ -48,13 +49,10 @@ export function BeaconCard() {
             return <circle key={i} cx={200 + Math.cos(a) * 130} cy={200 + Math.sin(a) * 130} r="6" fill="currentColor" fillOpacity={0.5} stroke="none" />;
           })}
           <rect x="166" y="166" width="68" height="68" rx="14" fill="#fff" stroke="none" />
-          <g transform="translate(180 180)" fill="#0b0b0b" stroke="none">
-            <rect x="0" y="4" width="14" height="4" rx="2" />
-            <rect x="0" y="16" width="24" height="4" rx="2" />
-            <rect x="0" y="28" width="28" height="4" rx="2" />
-            <circle cx="36" cy="30" r="4" fill="none" stroke="#0b0b0b" strokeWidth="2.5" />
-          </g>
         </svg>
+        <span className="absolute inset-0 grid place-items-center text-[#0b0b0b]">
+          <Mark size={44} />
+        </span>
       </div>
     </div>
   );

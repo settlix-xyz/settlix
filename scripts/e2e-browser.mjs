@@ -1,6 +1,6 @@
 // Browser end-to-end runs (needs playwright and a local Chrome; run from a folder that has playwright).
 //   mainnet:  the site built and started normally on :7280 (public endpoints). One-click trace, /tx page, wallet dialog with a
-//             fake EIP-6963 MetaMask + Phantom, add chain, navbar chip/menu/disconnect, no overflow 360-1440, /deploy host rule.
+//             fake EIP-6963 MetaMask + Phantom, add chain, navbar chip/menu/disconnect, no overflow 360-1440, no /deploy.
 //             node e2e-browser.mjs --mainnet
 //   anvil:    1. node scripts/rpc-relay.mjs (DoH relay, :49411)  2. anvil --port 7281 --chain-id 4663 --fork-url http://127.0.0.1:49411
 //             3. npx tsx scripts/e2e-setup.mts > e2e.json  4. build + start the site with NEXT_PUBLIC_ROBINHOOD_RPC_URL=http://127.0.0.1:7281
@@ -183,12 +183,9 @@ if (MAINNET) {
     }
     await ctx.close();
   }
-  // 6. /deploy only on localhost.
-  const http = await import("node:http");
-  const status = (host) => new Promise((res) => http.get(BASE + "/deploy", host ? { headers: { host } } : {}, (r) => (r.resume(), res(r.statusCode))).on("error", () => res(0)));
-  const local = await status(null);
-  const pub = await status("settlix.xyz");
-  ok("/deploy 200 on localhost, 404 on the public host", local === 200 && pub === 404, `${local}/${pub}`);
+  // 6. the owner's deploy page is gone since the contract went live.
+  const gone = (await fetch(BASE + "/deploy")).status;
+  ok("/deploy is a 404", gone === 404, String(gone));
 } else {
   const snapshot = await rpc("evm_snapshot");
   await rpc("anvil_setBalance", [E.wallet, "0x8ac7230489e80000"]);

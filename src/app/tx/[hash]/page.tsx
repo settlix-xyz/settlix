@@ -6,7 +6,7 @@ import { countCheck } from "@/lib/server/checks";
 import { NOT_A_GUARANTEE } from "@/lib/copy";
 import { pageMeta } from "@/lib/seo";
 import { PageHero, Block } from "@/components/site/PageHero";
-import { TraceMeta } from "@/components/trace/TraceCards";
+import { TxHeadline, TxMeta, TxProvider } from "@/components/trace/TxState";
 import { Recheck } from "@/components/trace/Recheck";
 import { RecordPanel } from "@/components/trace/RecordPanel";
 import { TxField } from "@/components/site/TxField";
@@ -32,10 +32,9 @@ export default async function TxPage({ params }: P) {
   } catch {
     failed = true;
   }
-  const headline = !trace ? "Could not be read just now" : !trace.found ? "Not found on Robinhood Chain" : trace.final ? "Final on Ethereum" : trace.posted ? "Posted, not final yet" : "Sequenced, not posted yet";
   return (
-    <>
-      <PageHero eyebrow="Transaction" title={headline} lede={<span className="sx-mono text-[16px] [overflow-wrap:anywhere]">{hash}</span>}>
+    <TxProvider initial={trace}>
+      <PageHero eyebrow="Transaction" title={<TxHeadline />} lede={<span className="sx-mono text-[16px] [overflow-wrap:anywhere]">{hash}</span>}>
         <div className="max-w-[560px]">
           <TxField testid="tx-again" />
         </div>
@@ -47,13 +46,13 @@ export default async function TxPage({ params }: P) {
             Robinhood Chain has no receipt for this hash. It may be on another chain, still pending, or mistyped. <Link className="sx-u" href="/">Back to the trace</Link>.
           </p>
         ) : null}
-        <Recheck tx={hash} initial={trace} />
+        <Recheck tx={hash} />
         <p className="sx-note mt-6 max-w-[900px]">{NOT_A_GUARANTEE}</p>
       </section>
       {trace?.found ? (
         <>
           <Block title="Details">
-            <TraceMeta trace={trace} />
+            <TxMeta />
           </Block>
           {trace.block ? (
             <Block title="Record on chain" className="mb-12">
@@ -62,6 +61,6 @@ export default async function TxPage({ params }: P) {
           ) : null}
         </>
       ) : null}
-    </>
+    </TxProvider>
   );
 }

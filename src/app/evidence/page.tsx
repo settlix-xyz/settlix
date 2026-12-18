@@ -87,7 +87,7 @@ export default async function EvidencePage() {
           <dd className="sx-addr">{bytecode.creationSha256}</dd>
           <dt>Constructor</dt>
           <dd className="sx-addr">
-            publisher (set at deploy), sequencerInbox {PARAMS.sequencerInbox}, rollup {PARAMS.rollup}, parentChainId {PARAMS.parentChainId}
+            publisher {DEPLOYED.publisher || "(set at deploy)"}, sequencerInbox {PARAMS.sequencerInbox}, rollup {PARAMS.rollup}, parentChainId {PARAMS.parentChainId}
           </dd>
           <dt>Owner, admin, fee, pause, upgrade</dt>
           <dd>None.</dd>

@@ -3,7 +3,7 @@ import { ROLLUP, SEQUENCER_INBOX } from "@/config/chainfacts";
 import { PUBLISHER_CADENCE } from "@/config/publisher";
 
 /*
- * SettlixBeacon on Robinhood Chain. Not deployed yet (14 Dec 2026): the address, deploy block and deploy transaction live here
+ * SettlixBeacon on Robinhood Chain. Deployed 18 Dec 2026: the address, deploy block and deploy transaction live here
  * (one place); every page, /api/proof and llms.txt read them. Until the address is set, pages say "not deployed yet" and the
  * record button stays disabled. Every trace on the site still reads both chains live without the beacon.
  *
@@ -14,10 +14,10 @@ import { PUBLISHER_CADENCE } from "@/config/publisher";
  *   parentChainId   1
  */
 export const DEPLOYED = {
-  beacon: "" as string,
-  deployBlock: 0,
-  deployTx: "" as string,
-  publisher: "" as string,
+  beacon: "0x3ac4e29bf771bdd03e0da2df9611f84e59acd7b5" as string,
+  deployBlock: 141065555,
+  deployTx: "0x733a410b005ff753eb0d4b90e1aad2acfaf9caaaceb67ab07f52f616d3bcf1a3" as string,
+  publisher: "0x51e21355b7c0bc9e30f38ed200bbf0044b4ec5de" as string,
 };
 
 export const PARAMS = {
@@ -42,7 +42,7 @@ export const beaconLive = () => isAddress(CONTRACTS.beacon);
 
 export function beaconSentence(): string {
   return beaconLive()
-    ? "Batch checkpoints are kept on Robinhood Chain in the SettlixBeacon contract, and anyone can record a block's stage there."
+    ? "The SettlixBeacon contract is deployed on Robinhood Chain to keep batch checkpoints; once a checkpoint covers a block, anyone can record its stage there. The checkpoints written so far are listed on /batches."
     : "The SettlixBeacon contract is written and tested but not deployed yet, so no on-chain checkpoint exists; every trace on this site still reads Robinhood Chain and Ethereum live.";
 }
 
@@ -56,4 +56,6 @@ export const POWERS: string[] = [
 ];
 
 /** Team transactions shown on /evidence once they exist: hash + what it proves. Gas is read from each receipt, never typed. */
-export const EVIDENCE_TXS: { hash: string; what: string }[] = [];
+export const EVIDENCE_TXS: { hash: string; what: string }[] = [
+  { hash: "0x733a410b005ff753eb0d4b90e1aad2acfaf9caaaceb67ab07f52f616d3bcf1a3", what: "Deployed SettlixBeacon with the publisher, inbox and rollup listed above." },
+];
