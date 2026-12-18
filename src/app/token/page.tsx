@@ -1,4 +1,4 @@
-import { BRAND, TOKEN } from "@/config/brand";
+import { BRAND, LAUNCHPAD, TOKEN, buyUrl } from "@/config/brand";
 import { pageMeta } from "@/lib/seo";
 import { PageHero, Block } from "@/components/site/PageHero";
 import { CaPill } from "@/components/site/CaPill";
@@ -34,7 +34,19 @@ export default function TokenPage() {
         <ul className="sx-body grid max-w-[1000px] list-disc gap-2 pl-6">
           <li>No promise of value, price or return.</li>
           <li>No role in the SettlixBeacon contract: it has no fee and does not know the token.</li>
-          <li>Launch venue: TBA. The address appears here and in llms.txt at launch; we never send it first by direct message.</li>
+          <li>
+            {TOKEN.isLive ? (
+              <>
+                Launched on{" "}
+                <a className="sx-link" href={buyUrl()} target="_blank" rel="noreferrer">
+                  {LAUNCHPAD.name}
+                </a>
+                . The address is shown here and in llms.txt; we never send it first by direct message.
+              </>
+            ) : (
+              "Launch venue: TBA. The address appears here and in llms.txt at launch; we never send it first by direct message."
+            )}
+          </li>
         </ul>
       </Block>
     </>

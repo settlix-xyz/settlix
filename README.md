@@ -105,7 +105,7 @@ The site offers to add it when you connect.
 
 ## Token
 
-$STLX is the SETTLIX token on Robinhood Chain. Contract address: announced on https://settlix.xyz at launch. It has no promised value. Token features ("your tx is final" notifications, a trace API paid in $STLX) are a Concept and not built; tracing stays free.
+$STLX is the SETTLIX token on Robinhood Chain. Contract address: `0x77E738cF03b6c86bC4b631dBdC23968C500bffa9` (also on https://settlix.xyz/token). Any other address is not ours. It has no promised value. Token features ("your tx is final" notifications, a trace API paid in $STLX) are a Concept and not built; tracing stays free.
 
 ## Deploy your own
 

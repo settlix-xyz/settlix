@@ -3,7 +3,7 @@
 // and every explorer link derive from it. Anything that is not a 0x + 40 hex address is treated as "not launched yet".
 
 /** Contract address of $STLX on Robinhood Chain. "TBA" until the token exists: anything that is not 0x + 40 hex reads as not launched. */
-const CA: string = "TBA";
+const CA: string = "0x77E738cF03b6c86bC4b631dBdC23968C500bffa9";
 
 /**
  * True once the domain serves this site. While false, pages carry noindex and a production *.vercel.app host is served as is
@@ -119,8 +119,7 @@ export function chartUrl(address: string): string | null {
 }
 
 /**
- * Where $STLX launches: TBA in public copy. Internal note: Pons on Robinhood Chain is the likely launchpad, as for the owner's
- * other launches. Before the CA is real, the buy button opens the launchpad home and says "At launch". SETTLIX never needs the
+ * $STLX launched on Pons, on Robinhood Chain. While CA is not an address, links open the launchpad home. SETTLIX never needs the
  * token: checking a transaction is free and recording a block's stage costs only gas.
  */
 export const LAUNCHPAD = {
